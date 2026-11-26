@@ -1,0 +1,18 @@
+<!doctype html><meta charset="utf-8"><title>NarLab relay</title>
+<body style="font:14px sans-serif">Loading…
+<script>
+// Sends NarLab's public store files (from the store-assets branch) to the page that opened this one.
+const p = new URLSearchParams(location.search);
+const files = (p.get('f') || '').split(',').filter(Boolean);
+(async () => {
+  const out = [];
+  for (const f of files) {
+    if (!/^[\w.-]+$/.test(f)) continue;
+    const r = await fetch('https://raw.githubusercontent.com/narlab-games/narrow/store-assets/store/' + f);
+    out.push({ name: f, blob: await r.blob() });
+  }
+  (window.opener || window.parent).postMessage({ narlabFiles: out }, '*');
+  document.body.textContent = 'sent ' + out.length;
+  setTimeout(() => window.close(), 1500);
+})();
+</script>
